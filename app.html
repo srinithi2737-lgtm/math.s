@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derivative Calculator</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.2/math.js"></script>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.js"></script>
+
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #00bfff;
+            font-family: 'Consolas', 'Monaco', monospace;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.95);
+            border: 2px solid #00bfff;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0,191,255,0.4);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px #00bfff;
+            letter-spacing: 3px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-size: 1.3em;
+            margin-bottom: 12px;
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        #equationInput {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.4em;
+            background: #111;
+            border: 3px solid #00bfff;
+            border-radius: 10px;
+            color: #00bfff;
+            font-family: 'Consolas', monospace;
+        }
+
+        #equationInput:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0,191,255,0.6);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 18px 25px;
+            font-size: 1.3em;
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            border: 2px solid #00bfff;
+            border-radius: 10px;
+            color: #00bfff;
+            cursor: pointer;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, #00bfff, #0088cc);
+            color: #000;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,191,255,0.4);
+        }
+
+        button.active {
+            background: linear-gradient(145deg, #00bfff, #0088cc);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0,191,255,0.8);
+        }
+
+        .results {
+            min-height: 100px;
+        }
+
+        .result-box {
+            background: rgba(0,191,255,0.1);
+            border: 2px solid rgba(0,191,255,0.3);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-header {
+            font-size: 1.4em;
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .katex {
+            font-size: 1.5em !important;
+            color: #00bfff !important;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #00bfff;
+            display: block;
+            margin-top: 10px;
+            min-height: 60px;
+            line-height: 1.8;
+        }
+
+        .error-box {
+            background: rgba(255,50,50,0.2);
+            border-color: #ff4444;
+        }
+
+        .error-text {
+            color: #ff6666;
+            font-size: 1.2em;
+        }
+
+        .examples {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #66ccff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .katex {
+                font-size: 1.2em !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<body>
+    <div class="container">
+        <h1>🧮 Derivative Calculator</h1>
+        
+        <div class="input-section">
+            <label for="equationInput">Enter Function f(x):</label>
+            <input type="text" id="equationInput" placeholder="x^2 + 3*x + sin(x)">
+            <div class="examples">
+                Examples: x^2, sin(x), cos(x), e^x, ln(x), x^3-2*x, (x+1)^2
+            </div>
+        </div>
+
+<br><br>
+
+<button onclick="computeDerivative(1)">1st Derivative</button>
+<button onclick="computeDerivative(2)">2nd Derivative</button>
+<button onclick="computeDerivative(3)">3rd Derivative</button>
+<button onclick="clearAll()">Clear</button>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+
+function computeDerivative(n)
+{
+
+let input =
+document.getElementById("equationInput").value.trim();
+
+if(!input)
+{
+showError("Enter function");
+return;
+}
+
+try{
+
+let expr = input
+.replace(/\s/g,"")
+.replace(/ln/g,"log")
+.replace(/e\^x/g,"exp(x)")
+.replace(/e\^/g,"exp");
+
+let result =
+math.derivative(expr,"x");
+
+for(let i=1;i<n;i++)
+{
+result =
+math.derivative(result,"x");
+}
+
+let latex =
+result.toTex({parenthesis:"keep"});
+
+displayResult(n,latex);
+
+}
+catch(err)
+{
+showError(err.message);
+}
+
+}
+
+
+function displayResult(order,latex)
+{
+
+let txt="";
+
+if(order==1) txt="First";
+if(order==2) txt="Second";
+if(order==3) txt="Third";
+
+document.getElementById("results").innerHTML=
+
+`<div class="result-box">
+${txt} Derivative:
+
+<div id="math"></div>
+
+</div>`;
+
+katex.render(
+latex,
+document.getElementById("math"),
+{displayMode:true}
+);
+
+}
+
+
+function showError(msg)
+{
+
+document.getElementById("results").innerHTML=
+
+`<div class="result-box error-box">
+Error: ${msg}
+</div>`;
+
+}
+
+
+function clearAll()
+{
+document.getElementById("results").innerHTML="";
+document.getElementById("equationInput").value="";
+}
+
+</script>
+
+</body>
+</html>
